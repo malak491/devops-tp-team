@@ -23,3 +23,21 @@ docker run --rm -p 5000:5000 ghcr.io/malak491/devops-tp-team:latest
 ```
 - Application : http://localhost:5000/health
 - Prometheus (avec Docker Compose) : http://localhost:9090
+## Pipeline CI/CD
+
+![CI](https://github.com/malak491/devops-tp-team/actions/workflows/ci.yml/badge.svg)
+
+```
+quality  --+
+           +--> docker  --+
+security --+              +--> deploy (main seulement)
+terraform ----------------+
+```
+
+| Job | Rôle |
+|---|---|
+| quality | Lint (ruff), tests (pytest), analyse du code (bandit) et des dépendances (pip-audit) |
+| security | Recherche de secrets (Gitleaks) et de vulnérabilités (Trivy) |
+| docker | Construit et scanne l'image, puis la publie sur GHCR depuis main |
+| terraform | Vérifie le format, la validité et la configuration de l'infrastructure |
+| deploy | Déploie l'image avec Terraform, teste /health, puis détruit l'environnement |
