@@ -41,3 +41,31 @@ terraform ----------------+
 | docker | Construit et scanne l'image, puis la publie sur GHCR depuis main |
 | terraform | Vérifie le format, la validité et la configuration de l'infrastructure |
 | deploy | Déploie l'image avec Terraform, teste /health, puis détruit l'environnement |
+
+## Infrastructure Terraform
+
+Depuis le dossier `infra/` (Docker doit être démarré) :
+
+```bash
+terraform init
+terraform workspace select default
+terraform apply -var image=ghcr.io/malak491/devops-tp-team:latest
+curl http://localhost:8080/health
+terraform destroy -var image=ghcr.io/malak491/devops-tp-team:latest
+```
+
+Environnement de production, avec son propre état :
+
+```bash
+terraform workspace new production
+terraform apply -var image=ghcr.io/malak491/devops-tp-team:latest -var environment=production -var external_port=8081
+curl http://localhost:8081/health
+terraform destroy -var image=ghcr.io/malak491/devops-tp-team:latest -var environment=production -var external_port=8081
+terraform workspace select default
+```
+
+## Difficultés rencontrées
+
+- Trivy dépassait le délai en analysant `.venv` : ajout de `--skip-dirs` et `--timeout`.
+- Dépendances vulnérables : mise à jour de Flask, Werkzeug et gunicorn.
+- Ruff bloquait sur l'ordre des imports et sur `import os` inutilisé.
