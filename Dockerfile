@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 FROM python:3.11-slim
 WORKDIR /app
 RUN useradd --create-home appuser
+RUN pip uninstall -y pip setuptools wheel
 COPY --from=builder /install /usr/local
 COPY app.py .
 USER appuser
