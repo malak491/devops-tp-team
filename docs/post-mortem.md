@@ -15,8 +15,10 @@ L'application a été arrêtée volontairement (`docker compose stop app`). Prom
 La version `v1.0.0` (SHA `90b548cf77e81cefaee99b834033f164ab5f1910`) a été redéployée avec Terraform. `/health` a répondu `{"status":"ok"}`.
 
 ## Rôle A
+J'ai annoncé la réparation. Les branches `main` et `develop` sont protégées : chaque changement passe par une pull request, avec une approbation et les vérifications `quality` et `security`. Cela évite qu'un code non relu ou cassé arrive en production. La CI teste chaque changement, la livraison continue prépare une version prête à déployer, et le déploiement continu la déploie automatiquement.
 
 ## Rôle B
+J'ai annoncé la panne et observé `up` passer à 0 puis revenir à 1 dans Prometheus. L'image Docker est multi-stage pour rester légère et s'exécute avec un utilisateur non root pour limiter les risques. Le tag SHA identifie exactement la version déployée, ce qui permet le retour arrière. Amélioration possible : ajouter une règle d'alerte pour être prévenu automatiquement d'une panne.
 
 ## Rôle C
 Pendant la panne simulée, j'ai observé la requête `up` dans Prometheus. Après l'arrêt du conteneur app, elle est passée à 0, puis elle est revenue à 1 après le redémarrage. Les heures correspondent au moment de la vérification, pas à l'instant exact du changement.
